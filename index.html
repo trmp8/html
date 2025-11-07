@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>
+   工程材料计算器 - 北京中力
+  </title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet"/>
+  <style>
+   * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #ffffff;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .container {
+            max-width: 650px;
+            width: 100%;
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            padding: 0;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid #f0f0f0;
+        }
+        
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(to right, #D4AF37, #B8860B);
+        }
+        
+        .company-header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 20px 20px 0;
+        }
+        
+        .company-name {
+            font-size: 20px;
+            font-weight: 700;
+            color: #D4AF37;
+            margin-bottom: 5px;
+        }
+        
+        .company-tagline {
+            font-size: 14px;
+            color: #7f8c8d;
+            margin-bottom: 5px;
+        }
+        
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid #eee;
+            margin-bottom: 20px;
+        }
+        
+        .tab {
+            flex: 1;
+            text-align: center;
+            padding: 15px;
+            background-color: #f8f9fa;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+            font-weight: 600;
+            color: #7f8c8d;
+        }
+        
+        .tab.active {
+            color: #D4AF37;
+            border-bottom: 3px solid #D4AF37;
+            background-color: white;
+        }
+        
+        .tab-content {
+            display: none;
+            padding: 0 30px 30px;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-weight: 700;
+            font-size: 22px;
+        }
+        
+        .subtitle {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #7f8c8d;
+            font-size: 16px;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        label {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 14px;
+        }
+        
+        label i {
+            margin-right: 8px;
+            color: #D4AF37;
+            width: 20px;
+            text-align: center;
+        }
+        
+        .input-with-unit {
+            display: flex;
+            align-items: center;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+        
+        .input-with-unit:focus-within {
+            border-color: #D4AF37;
+            box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.2);
+        }
+        
+        input {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            font-size: 16px;
+            outline: none;
+        }
+        
+        .unit {
+            padding: 0 15px;
+            background-color: #f8f9fa;
+            color: #7f8c8d;
+            font-weight: 500;
+        }
+        
+        .dimension-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 15px;
+        }
+        
+        button {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(to right, #D4AF37, #B8860B);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
+        }
+        
+        button i {
+            margin-right: 8px;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(212, 175, 55, 0.4);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .result-group {
+            margin-top: 20px;
+            display: none;
+        }
+        
+        .result-input {
+            display: flex;
+            align-items: center;
+            border: 1px solid #D4AF37;
+            border-radius: 8px;
+            overflow: hidden;
+            background-color: #fdf8e7;
+        }
+        
+        .result-value {
+            flex: 1;
+            padding: 14px;
+            font-size: 16px;
+            color: #D4AF37;
+            font-weight: 600;
+            background-color: transparent;
+        }
+        
+        .info-box {
+            margin-top: 25px;
+            padding: 15px;
+            background-color: #fdf8e7;
+            border-radius: 8px;
+            font-size: 14px;
+            color: #7f8c8d;
+            border-left: 4px solid #D4AF37;
+        }
+        
+        .footer {
+            margin-top: 25px;
+            text-align: center;
+            color: #7f8c8d;
+            font-size: 13px;
+            padding: 0 30px 20px;
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                padding: 0;
+            }
+            
+            h1 {
+                font-size: 20px;
+            }
+            
+            .tab-content {
+                padding: 0 20px 20px;
+            }
+            
+            .dimension-inputs {
+                grid-template-columns: 1fr;
+            }
+        }
+  </style>
+ </head>
+ <body>
+  <div class="container">
+   <div class="company-header">
+    <div class="company-name">
+     北京中力
+    </div>
+    <div class="company-tagline">
+     专业工程计算工具
+    </div>
+   </div>
+   <div class="tabs">
+    <div class="tab active" data-tab="drill">
+     钻孔灌浆
+    </div>
+    <div class="tab" data-tab="pier">
+     水泥墩台
+    </div>
+   </div>
+   <div class="tab-content active" id="drill-content">
+    <h1>
+     <i class="fas fa-calculator">
+     </i>
+     钻孔灌浆计算器
+    </h1>
+    <p class="subtitle">
+     快速计算所需干水泥量
+    </p>
+    <form id="cementCalculator">
+     <div class="form-group">
+      <label for="diameter">
+       <i class="fas fa-arrows-alt-h">
+       </i>
+       钻孔直径
+      </label>
+      <div class="input-with-unit">
+       <input id="diameter" min="31" placeholder="输入直径" required="" type="number"/>
+       <span class="unit">
+        mm
+       </span>
+      </div>
+     </div>
+     <div class="form-group">
+      <label for="depth">
+       <i class="fas fa-ruler-vertical">
+       </i>
+       钻孔深度
+      </label>
+      <div class="input-with-unit">
+       <input id="depth" min="0.1" placeholder="输入深度" required="" step="0.1" type="number"/>
+       <span class="unit">
+        m
+       </span>
+      </div>
+     </div>
+     <button type="submit">
+      <i class="fas fa-calculator">
+      </i>
+      计算所需干水泥
+     </button>
+     <div class="form-group result-group" id="result">
+      <label for="cementAmount">
+       <i class="fas fa-weight-hanging">
+       </i>
+       所需干水泥量
+      </label>
+      <div class="result-input">
+       <div class="result-value" id="cementAmount">
+        0
+       </div>
+       <span class="unit">
+        kg
+       </span>
+      </div>
+     </div>
+    </form>
+    <div class="info-box">
+     <p>
+      <strong>
+       <i class="fas fa-info-circle">
+       </i>
+       计算说明：
+      </strong>
+      本计算器考虑了钻孔中间30mm圆形截面的影响，基于水灰比为0.8的比例进行计算。
+     </p>
+     <p>
+      本工具计算结果为理论参考值。在实际采购中，考虑到施工损耗，我们建议您在此基础上增加 10%-15% 富余。
+     </p>
+    </div>
+   </div>
+   <div class="tab-content" id="pier-content">
+    <h1>
+     <i class="fas fa-cube">
+     </i>
+     水泥墩台材料计算器
+    </h1>
+    <p class="subtitle">
+     C30混凝土材料计算
+    </p>
+    <form id="pierCalculator">
+     <div class="form-group">
+      <label for="pierCount">
+       <i class="fas fa-cubes">
+       </i>
+       墩台数量
+      </label>
+      <div class="input-with-unit">
+       <input id="pierCount" min="1" placeholder="输入数量" required="" type="number" value="1"/>
+       <span class="unit">
+        个
+       </span>
+      </div>
+     </div>
+     <div class="form-group">
+      <label>
+       <i class="fas fa-ruler-combined">
+       </i>
+       墩台尺寸（单位：mm）
+      </label>
+      <div class="dimension-inputs">
+       <div class="input-with-unit">
+        <input id="pierLength" min="1" placeholder="长度" required="" type="number" value="400"/>
+        <span class="unit">
+         mm
+        </span>
+       </div>
+       <div class="input-with-unit">
+        <input id="pierWidth" min="1" placeholder="宽度" required="" type="number" value="400"/>
+        <span class="unit">
+         mm
+        </span>
+       </div>
+       <div class="input-with-unit">
+        <input id="pierDepth" min="1" placeholder="深度" required="" type="number" value="500"/>
+        <span class="unit">
+         mm
+        </span>
+       </div>
+      </div>
+     </div>
+     <button type="submit">
+      <i class="fas fa-calculator">
+      </i>
+      计算材料用量
+     </button>
+     <div class="form-group result-group" id="pier-result">
+      <label for="pierCement">
+       <i class="fas fa-weight-hanging">
+       </i>
+       所需干水泥
+      </label>
+      <div class="result-input">
+       <div class="result-value" id="pierCement">
+        0
+       </div>
+       <span class="unit">
+        kg
+       </span>
+      </div>
+     </div>
+     <div class="form-group result-group" id="stone-result">
+      <label for="stoneAmount">
+       <i class="fas fa-mountain">
+       </i>
+       所需石子
+      </label>
+      <div class="result-input">
+       <div class="result-value" id="stoneAmount">
+        0
+       </div>
+       <span class="unit">
+        kg
+       </span>
+      </div>
+     </div>
+     <div class="form-group result-group" id="sand-result">
+      <label for="sandAmount">
+       <i class="fas fa-water">
+       </i>
+       所需细砂
+      </label>
+      <div class="result-input">
+       <div class="result-value" id="sandAmount">
+        0
+       </div>
+       <span class="unit">
+        kg
+       </span>
+      </div>
+     </div>
+    </form>
+    <div class="info-box">
+     <p>
+      <strong>
+       <i class="fas fa-info-circle">
+       </i>
+       计算说明：
+      </strong>
+      基于C30混凝土标准配合比计算，每立方米C30混凝土材料用量约为：水泥400kg，石子1200kg，细砂600kg。
+     </p>
+     <p>
+      本工具计算结果为理论参考值。在实际采购中，考虑到施工损耗，我们建议您在此基础上增加 10%-15% 富余。
+     </p>
+    </div>
+   </div>
+   <div class="footer">
+    <p>
+     北京中力工程计算工具 © 2023
+    </p>
+   </div>
+  </div>
+  <script>
+   // 选项卡切换功能
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                // 移除所有选项卡的活动状态
+                document.querySelectorAll('.tab').forEach(t => {
+                    t.classList.remove('active');
+                });
+                
+                // 隐藏所有内容
+                document.querySelectorAll('.tab-content').forEach(content => {
+                    content.classList.remove('active');
+                });
+                
+                // 激活当前选项卡
+                this.classList.add('active');
+                
+                // 显示对应内容
+                const tabId = this.getAttribute('data-tab');
+                document.getElementById(`${tabId}-content`).classList.add('active');
+            });
+        });
+        
+        // 钻孔灌浆计算
+        document.getElementById('cementCalculator').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // 获取输入值
+            const diameter = parseFloat(document.getElementById('diameter').value);
+            const depth = parseFloat(document.getElementById('depth').value);
+            
+            // 验证钻孔直径必须大于30mm
+            if (diameter <= 30) {
+                alert("钻孔直径必须大于30mm");
+                return;
+            }
+            
+            // 计算钻孔体积（转换为立方厘米）
+            const drillRadiusCm = (diameter / 2) / 10;
+            const depthCm = depth * 100;
+            const drillVolume = Math.PI * Math.pow(drillRadiusCm, 2) * depthCm;
+            
+            // 计算中间圆形截面的体积
+            const rodDiameter = 30;
+            const rodRadiusCm = (rodDiameter / 2) / 10;
+            const rodVolume = Math.PI * Math.pow(rodRadiusCm, 2) * depthCm;
+            
+            // 计算实际需要灌浆的体积
+            const fillVolume = drillVolume - rodVolume;
+            
+            // 基于700g干水泥产生750cm³水泥固体的比例计算所需干水泥
+            const cementGrams = fillVolume * (700 / 750);
+            
+            // 转换为千克
+            const cementKg = cementGrams / 1000;
+            
+            // 显示结果（只显示数值，单位在右侧显示）
+            document.getElementById('cementAmount').textContent = cementKg.toFixed(2);
+            
+            // 显示结果区域
+            document.getElementById('result').style.display = 'block';
+        });
+        
+        // 水泥墩台计算
+        document.getElementById('pierCalculator').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // 获取输入值
+            const pierCount = parseInt(document.getElementById('pierCount').value);
+            const pierLength = parseFloat(document.getElementById('pierLength').value) / 1000; // 转换为米
+            const pierWidth = parseFloat(document.getElementById('pierWidth').value) / 1000;   // 转换为米
+            const pierDepth = parseFloat(document.getElementById('pierDepth').value) / 1000;   // 转换为米
+            
+            // 计算单个墩台体积（立方米）
+            const pierVolume = pierLength * pierWidth * pierDepth; // 立方米
+            
+            // C30混凝土材料配比（每立方米）
+            const cementPerM3 = 400;  // 水泥 kg/m³
+            const stonePerM3 = 1200;  // 石子 kg/m³
+            const sandPerM3 = 600;    // 细砂 kg/m³
+            
+            // 计算总材料用量
+            const totalCement = pierVolume * pierCount * cementPerM3;
+            const totalStone = pierVolume * pierCount * stonePerM3;
+            const totalSand = pierVolume * pierCount * sandPerM3;
+            
+            // 显示结果
+            document.getElementById('pierCement').textContent = totalCement.toFixed(2);
+            document.getElementById('stoneAmount').textContent = totalStone.toFixed(2);
+            document.getElementById('sandAmount').textContent = totalSand.toFixed(2);
+            
+            // 显示结果区域
+            document.getElementById('pier-result').style.display = 'block';
+            document.getElementById('stone-result').style.display = 'block';
+            document.getElementById('sand-result').style.display = 'block';
+        });
+  </script>
+ </body>
+</html>
